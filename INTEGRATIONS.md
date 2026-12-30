@@ -19,6 +19,15 @@ await previewChat(events, part => draft.append(part))
 
 If the UI also needs the list of sources, collect the final object separately. The live test uses a strict JSON schema and checks the sources after generation.
 
+## Citations and concurrent tools
+
+[Two small adapters](./examples/drafts.mjs) show how to separate a preview from the final UI.
+
+* `previewWithCitations` forwards only `answer` during a Chat Completions stream. After a normal stop it parses the saved document once and intersects `usedIds` with the IDs retrieved by the server. This checks membership. You still need to decide whether the sources support the answer.
+* `previewTools` takes normalized `start`, `delta`, `cancel` and `ready` events for calls that have a string `content` argument. Feed the original argument text deltas once, keyed by call ID. The host supplies the final, validated input. The view replaces the draft with that input and removes unfinished drafts on disconnect. If your SDK only sends a completed object, display that directly.
+
+These are application examples, outside the package. Run [the tests](./integration/drafts.test.mjs) with `node --test integration/drafts.test.mjs` to see escaped Unicode, interleaved calls and cancellation. The [tool input measurements](./PERFORMANCE.md#long-tool-inputs) include the cost of joining the output.
+
 ## Code preview
 
 [previewSource and previewEditor](./examples/editor.mjs) cover two Anthropic Messages response shapes.

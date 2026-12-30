@@ -27,6 +27,7 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run check
+      - run: node --test integration/drafts.test.mjs
       - if: matrix.node == '24' && runner.os == 'Linux'
         run: |
           npm exec -- playwright install --with-deps chromium firefox webkit
