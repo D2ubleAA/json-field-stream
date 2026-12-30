@@ -5,6 +5,8 @@ import { cpus, release } from 'node:os'
 import { fixtures } from './fixtures.mjs'
 import { names } from './readers.mjs'
 
+// A shared CI runner reports rankings. Invalid or missing results still fail the run.
+const report = process.argv.includes('--report')
 const fast = process.argv.includes('--fast')
 const confirm = process.argv.includes('--confirm')
 const readers = fast ? names.slice(0, 3) : confirm ? [names[0], '@sapientpro/json-stream', 'stream-json'] : names
@@ -13,6 +15,7 @@ const lock = JSON.parse(readFileSync('package-lock.json'))
 const versions = Object.fromEntries(readers.map((name,i) => [name,lock.packages[i ? 'node_modules/'+name : ''].version]))
 const cases = fixtures().map(({id, json, chunks}) => ({id, bytes:Buffer.byteLength(json), chunks:chunks.length}))
 const result = {
+  ...(process.versions.bun ? {bun:process.versions.bun} : {}),
   node:process.version, v8:process.versions.v8, cpu:cpus()[0].model.trim(), os:process.platform,
   osRelease:release(), sourceSHA256:createHash('sha256').update(readFileSync('index.js')).digest('hex'),
   date:new Date().toISOString(), versions, cases, runs:[]
@@ -43,7 +46,7 @@ result.summary=cases.map(({id}) => {
   }
   const nearest=readers.slice(1).filter(n=>ms[n]!=null).sort((a,b)=>ms[a]-ms[b])[0]
   const ratio=ms[nearest]/ms[readers[0]]
-  if (!(ratio>1)) pass=false
+  if (!report && !(ratio>1)) pass=false
   console.log(id.padEnd(14),ms[readers[0]]?.toFixed(6),nearest,ms[nearest]?.toFixed(6),ratio.toFixed(2)+'x')
   return {id, ms, nearest, ratio}
 })
