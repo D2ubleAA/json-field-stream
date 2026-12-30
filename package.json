@@ -1,0 +1,82 @@
+{
+  "name": "json-field-stream",
+  "version": "0.1.0",
+  "description": "Read one string from streaming JSON as it arrives. Get decoded text deltas for chat replies and tool arguments without retaining the document.",
+  "keywords": [
+    "json",
+    "streaming-json",
+    "partial-json",
+    "incremental",
+    "parser",
+    "streaming",
+    "llm",
+    "structured-output",
+    "tool-calls",
+    "openai",
+    "anthropic",
+    "typescript",
+    "zero-dependencies"
+  ],
+  "license": "ISC",
+  "author": "AlexGF (https://github.com/D2ubleAA)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/D2ubleAA/json-field-stream.git"
+  },
+  "homepage": "https://github.com/D2ubleAA/json-field-stream#readme",
+  "bugs": {
+    "url": "https://github.com/D2ubleAA/json-field-stream/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "test": "node --test test/reader.test.mjs",
+    "test:types": "tsc -p tsconfig.json",
+    "test:integrations": "node --test integration/sdk.test.mjs",
+    "test:live": "node integration/live.mjs",
+    "test:web": "node scripts/browsers.mjs",
+    "test:pack": "node scripts/pack.mjs",
+    "benchmark:memory": "node bench/memory.mjs",
+    "benchmark": "node bench/run.mjs",
+    "check": "npm test && npm run test:types && npm run test:integrations && npm run test:pack",
+    "prepublishOnly": "npm run check"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@cacheplane/json-stream": "0.1.2",
+    "@cacheplane/partial-json": "0.3.2",
+    "@ferrow/streaming-json-parser": "1.0.0",
+    "@sapientpro/json-stream": "3.0.0",
+    "@streamparser/json": "0.0.26",
+    "esbuild": "0.28.2",
+    "jsiphon": "0.3.4",
+    "jsonriver": "1.1.1",
+    "llm-json-stream": "1.2.0",
+    "openai": "7.82.1",
+    "partial-json": "0.1.7",
+    "playwright": "1.66.1",
+    "stream-chain": "4.4.3",
+    "stream-json": "3.9.1",
+    "typescript": "7.1.2",
+    "vectorjson": "0.5.1"
+  }
+}
