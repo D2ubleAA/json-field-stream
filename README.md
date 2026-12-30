@@ -11,7 +11,7 @@
 
 [![Median time for a 64 KiB answer in 16-character chunks on Node 24. json-field-stream took 115.5 µs, SapientPro 182.7 µs and stream-json 267.3 µs. Bundle sizes and memory are measured separately.](https://raw.githubusercontent.com/D2ubleAA/json-field-stream/46ba8042dfce8d412da389832ce5d850aade42c0/docs/comparison.png)](https://github.com/D2ubleAA/json-field-stream/blob/main/PERFORMANCE.md)
 
-In our [Node 24 comparison with 11 other readers](https://github.com/D2ubleAA/json-field-stream/blob/main/PERFORMANCE.md#all-twelve-readers), `json-field-stream` had the lowest median time in all 13 cases. [Results with variable chunks](https://github.com/D2ubleAA/json-field-stream/blob/main/PERFORMANCE.md#where-another-parser-wins) depend on the browser and the content. If you can wait for the full document, `JSON.parse` is simpler and faster.
+In our [Node 24 comparison with 11 other readers](https://github.com/D2ubleAA/json-field-stream/blob/main/PERFORMANCE.md#all-twelve-readers), `json-field-stream` had the lowest median time in all 13 cases. [Results with variable chunks](https://github.com/D2ubleAA/json-field-stream/blob/main/PERFORMANCE.md#where-another-parser-wins) depend on the browser and the content.
 
 ## Try it
 
