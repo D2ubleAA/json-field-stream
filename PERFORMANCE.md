@@ -1,0 +1,65 @@
+# Time to stream one JSON field
+
+The benchmark answers a narrow question. Given chunks of decoded JSON, how long does it take to deliver the new text of `answer` as it arrives? Use a full-document parser if you need the object or can wait until the end. Calling `JSON.parse` once at EOF cannot produce a preview, so it only appears in the memory comparison.
+
+Measured on 30 December 2026 on an AMD Ryzen 9 9900X, Windows build 26200, Node 24.24.0, V8 13.6.233.17-node.66. The raw files include the runtime versions, fixture sizes, source digest, first emitting chunk, callback counts and every batch time. Different CPUs, runtimes and workloads can change the ranking.
+
+## Five rounds with the closest alternatives
+
+Each time below is in **microseconds per document**. The last column divides the faster alternative's time by this reader's time, using unrounded medians. A ratio of 2× means the other reader took twice as long.
+
+| Case | JSON bytes | Writes | json-field-stream | @sapientpro/json-stream | stream-json | Ratio |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| plain-16 | 65,575 | 4,099 | 116.32 | 222.47 | 301.95 | 1.91× |
+| escape-16 | 41,545 | 2,597 | 386.13 | 495.34 | 889.28 | 1.28× |
+| markdown-16 | 37,658 | 2,241 | 342.09 | 400.85 | 454.45 | 1.17× |
+| code-16 | 39,013 | 2,333 | 321.62 | 398.25 | 588.69 | 1.24× |
+| markdown-256 | 37,658 | 141 | 69.08 | 160.00 | 242.64 | 2.32× |
+| plain-1024 | 65,575 | 65 | 17.80 | 48.75 | 69.63 | 2.74× |
+| unicode-7 | 14,426 | 1,168 | 30.14 | 56.07 | 84.55 | 1.86× |
+| escape-512 | 20,792 | 41 | 26.44 | 57.10 | 354.10 | 2.16× |
+| code-128 | 19,588 | 147 | 56.39 | 116.32 | 191.19 | 2.06× |
+| plain-1 | 4,135 | 4,135 | 80.14 | 164.72 | 263.74 | 2.06× |
+| skip-64 | 131,119 | 2,049 | 101.43 | 219.41 | 238.14 | 2.16× |
+| small-12 | 95 | 8 | 0.44 | 2.07 | 1.34 | 3.02× |
+| records-47 | 11,816 | 252 | 34.39 | 37.57 | 152.12 | 1.09× |
+
+[All five rounds](./bench/results/confirm.json) · [Input generator](./bench/fixtures.mjs) · [Adapters](./bench/readers.mjs)
+
+The suffix in a case name is the nominal chunk width in UTF-16 code units. A boundary moves by one unit if it would split a surrogate pair. Separate correctness tests split pairs deliberately. Byte counts include JSON syntax and escapes.
+
+The cases cover ASCII, dense backslashes and quotes, multilingual text, Markdown, code, and a short chat answer. `skip-64` selects eight characters between two 64 KiB strings. `records-47` surrounds a 4 KiB field with arrays of objects, numbers, booleans and tags. That last case has the smallest margin in the five-round run. Small differences deserve a rerun on your hardware.
+
+## How to read the measurements
+
+1. Each process imports one implementation and constructs the same fixtures before timing. A check joins the emitted fragments, compares every character with the expected answer and requires a preview before the final chunk. The harness records failed cases and exits unsuccessfully if any result is missing or another reader wins a case.
+2. Each timed iteration creates a reader, feeds all chunks, delivers text to a length counter and finishes the stream where the API supports it. Every batch checks the total length. The measurements exclude network calls, model generation, input creation, UI rendering and storing the preview.
+3. Three warm-up batches calibrate iteration counts. Each process then records eleven batch means per case. The result is the median of the process medians. The full run uses three processes per reader, targeting 8 ms per batch. The follow-up uses five and targets 15 ms. The case and reader order rotate. Each run uses one machine and reports observed medians without a statistical significance claim.
+4. The APIs do different amounts of work. Native delta callbacks go straight to the counter. For parsers returning a growing string, the adapter slices the new suffix. Async APIs include iteration overhead. `stream-json` uses its synchronous tokenizer with string packing disabled. `partial-json` receives the accumulated prefix on every write. Changing the batching policy would change preview latency too.
+
+## Browser footprint
+
+`node bench/size.mjs` bundles just the named export as browser ESM with esbuild 0.28.2, target ES2022, minification enabled and gzip level 9. These are bundle sizes. The npm tarball also includes documentation, declarations, metadata and the license.
+
+| Export | Minified bytes | Gzip bytes |
+| --- | ---: | ---: |
+| `createFieldStream` from `json-field-stream` | 3,608 | 1,678 |
+| `JsonParser` from `@sapientpro/json-stream` | 37,054 | 11,086 |
+| `jsonParser` from `stream-json/core/parser.js` | 16,734 | 5,368 |
+
+The other libraries support more general parsing tasks. The size comparison excludes the adapters, application code and SDKs.
+
+## Reproduce
+
+Use Node 24 with the committed lockfile. Stop other CPU-intensive tasks first.
+
+```sh
+npm ci --ignore-scripts
+npm run check
+npm run benchmark
+npm run benchmark -- --confirm
+npm run benchmark:memory
+node bench/size.mjs
+```
+
+Output goes to `artifacts/`. To inspect the correctness checks for any adapter on their own, run `node bench/time.mjs stream-json verify 0` with its package name.
