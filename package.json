@@ -1,6 +1,6 @@
 {
   "name": "json-field-stream",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Stream one JSON string field as decoded text deltas for chat and tool calls. Zero runtime dependencies. 1.64 KiB minified + gzip. Node and browser benchmarks included.",
   "keywords": [
     "json",
