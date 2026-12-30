@@ -4,6 +4,47 @@ The benchmark answers a narrow question. Given chunks of decoded JSON, how long 
 
 Measured on 30 December 2026 on an AMD Ryzen 9 9900X, Windows build 26200, Node 24.24.0, V8 13.6.233.17-node.66. The raw files include the runtime versions, fixture sizes, source digest, first emitting chunk, callback counts and every batch time. Different CPUs, runtimes and workloads can change the ranking.
 
+## All twelve readers
+
+`json-field-stream` had the lowest median in all 13 cases on this machine. The nearest alternative took 1.04× to 2.76× as long. The smallest difference is about 1.5 µs for a document with 128 records. On a networked application that gap may make little practical difference. These results cover the named versions and inputs only.
+
+| Case | Our time (µs) | Next fastest | Its time (µs) | Ratio |
+| --- | ---: | --- | ---: | ---: |
+| plain-16 | 115.463 | `@sapientpro/json-stream` | 182.702 | 1.58× |
+| escape-16 | 380.800 | `@sapientpro/json-stream` | 432.224 | 1.14× |
+| markdown-16 | 335.605 | `@sapientpro/json-stream` | 405.184 | 1.21× |
+| code-16 | 303.358 | `@sapientpro/json-stream` | 401.090 | 1.32× |
+| markdown-256 | 68.405 | `@sapientpro/json-stream` | 164.373 | 2.40× |
+| plain-1024 | 17.774 | `@sapientpro/json-stream` | 24.064 | 1.35× |
+| unicode-7 | 29.849 | `@sapientpro/json-stream` | 56.617 | 1.90× |
+| escape-512 | 26.717 | `@sapientpro/json-stream` | 60.093 | 2.25× |
+| code-128 | 56.290 | `@sapientpro/json-stream` | 115.079 | 2.04× |
+| plain-1 | 79.220 | `@sapientpro/json-stream` | 165.453 | 2.09× |
+| skip-64 | 99.820 | `@sapientpro/json-stream` | 209.905 | 2.10× |
+| small-12 | 0.441 | `stream-json` | 1.217 | 2.76× |
+| records-47 | 35.159 | `@sapientpro/json-stream` | 36.646 | 1.04× |
+
+[Full results, including the individual batches](./bench/results/timings.json)
+
+## Reader breakdown
+
+Here are four of those cases in **milliseconds per document** so the rows remain readable across a wide range of speeds. Each column uses the same inputs and chunk boundaries across readers. Some of these libraries also build objects, track other fields or recover incomplete JSON. Those features can be worth the time if the application needs them.
+
+| Reader | Version | Plain, 16 | Markdown, 16 | Code, 16 | Records, 47 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [`json-field-stream`](https://www.npmjs.com/package/json-field-stream/v/0.1.0) | 0.1.0 | 0.1155 | 0.3356 | 0.3034 | 0.0352 |
+| [`@sapientpro/json-stream`](https://www.npmjs.com/package/@sapientpro/json-stream/v/3.0.0) | 3.0.0 | 0.1827 | 0.4052 | 0.4011 | 0.0366 |
+| [`vectorjson`](https://www.npmjs.com/package/vectorjson/v/0.5.1) | 0.5.1 | 1.2118 | 0.9427 | 0.9658 | 0.2762 |
+| [`@cacheplane/partial-json`](https://www.npmjs.com/package/@cacheplane/partial-json/v/0.3.2) | 0.3.2 | 19.6845 | 11.6331 | 12.1579 | 5.0002 |
+| [`jsonriver`](https://www.npmjs.com/package/jsonriver/v/1.1.1) | 1.1.1 | 8.3435 | 4.4706 | 4.7006 | 0.2651 |
+| [`jsiphon`](https://www.npmjs.com/package/jsiphon/v/0.3.4) | 0.3.4 | 317.0261 | 174.3987 | 204.2089 | 17.9097 |
+| [`llm-json-stream`](https://www.npmjs.com/package/llm-json-stream/v/1.2.0) | 1.2.0 | 8.7608 | 3.5955 | 3.8756 | 1.2742 |
+| [`@ferrow/streaming-json-parser`](https://www.npmjs.com/package/@ferrow/streaming-json-parser/v/1.0.0) | 1.0.0 | 106.0105 | 53.3438 | 53.2737 | 1.2055 |
+| [`@streamparser/json`](https://www.npmjs.com/package/@streamparser/json/v/0.0.26) | 0.0.26 | 7.8269 | 4.3663 | 4.3649 | 0.3323 |
+| [`partial-json`](https://www.npmjs.com/package/partial-json/v/0.1.7) | 0.1.7 | 261.7824 | 111.2044 | 115.7075 | 18.3374 |
+| [`stream-json`](https://www.npmjs.com/package/stream-json/v/3.9.1) | 3.9.1 | 0.2673 | 0.4542 | 0.5846 | 0.1554 |
+| [`@cacheplane/json-stream`](https://www.npmjs.com/package/@cacheplane/json-stream/v/0.1.2) | 0.1.2 | 18.2509 | 10.7521 | 11.3110 | 1.8908 |
+
 ## Five rounds with the closest alternatives
 
 Each time below is in **microseconds per document**. The last column divides the faster alternative's time by this reader's time, using unrounded medians. A ratio of 2× means the other reader took twice as long.
@@ -36,6 +77,21 @@ The cases cover ASCII, dense backslashes and quotes, multilingual text, Markdown
 2. Each timed iteration creates a reader, feeds all chunks, delivers text to a length counter and finishes the stream where the API supports it. Every batch checks the total length. The measurements exclude network calls, model generation, input creation, UI rendering and storing the preview.
 3. Three warm-up batches calibrate iteration counts. Each process then records eleven batch means per case. The result is the median of the process medians. The full run uses three processes per reader, targeting 8 ms per batch. The follow-up uses five and targets 15 ms. The case and reader order rotate. Each run uses one machine and reports observed medians without a statistical significance claim.
 4. The APIs do different amounts of work. Native delta callbacks go straight to the counter. For parsers returning a growing string, the adapter slices the new suffix. Async APIs include iteration overhead. `stream-json` uses its synchronous tokenizer with string packing disabled. `partial-json` receives the accumulated prefix on every write. Changing the batching policy would change preview latency too.
+
+## Memory with a discard-only consumer
+
+[The memory check](./bench/memory.mjs) generates a fresh 4 KiB ASCII string for each write and discards the output after counting its length. Each cell reports the median increase in process peak resident memory over the pre-stream high-water mark, in KiB, across five fresh Node processes. This includes the generator, allocator, JIT and garbage collector. It cannot isolate the reader's heap usage.
+
+| Reader | 2 MiB field | 32 MiB field |
+| --- | ---: | ---: |
+| `json-field-stream` | 2,816 | 4,968 |
+| `@sapientpro/json-stream` | 3,464 | 6,584 |
+| `stream-json` | 3,768 | 7,220 |
+| Buffer everything and call `JSON.parse` | 8,672 | 107,148 |
+
+[Raw process measurements](./bench/results/memory.json)
+
+A UI that saves every fragment pays for the answer itself. The test only measures the case where the consumer can release each fragment.
 
 ## Browser footprint
 

@@ -1,0 +1,304 @@
+{
+  "date": "2026-12-30T21:07:10.224Z",
+  "node": "v24.24.0",
+  "cpu": "AMD Ryzen 9 9900X 12-Core Processor",
+  "os": "win32",
+  "rows": [
+    {
+      "name": "json-field-stream",
+      "size": 2,
+      "trials": [
+        {
+          "before": 42432,
+          "peak": 45436,
+          "increaseKiB": 3004,
+          "heapChange": 50672
+        },
+        {
+          "before": 42340,
+          "peak": 44960,
+          "increaseKiB": 2620,
+          "heapChange": 50576
+        },
+        {
+          "before": 42340,
+          "peak": 45604,
+          "increaseKiB": 3264,
+          "heapChange": 528624
+        },
+        {
+          "before": 42288,
+          "peak": 45044,
+          "increaseKiB": 2756,
+          "heapChange": 524824
+        },
+        {
+          "before": 42176,
+          "peak": 44992,
+          "increaseKiB": 2816,
+          "heapChange": 50816
+        }
+      ],
+      "medianKiB": 2816
+    },
+    {
+      "name": "json-field-stream",
+      "size": 32,
+      "trials": [
+        {
+          "before": 42252,
+          "peak": 47212,
+          "increaseKiB": 4960,
+          "heapChange": 67712
+        },
+        {
+          "before": 42264,
+          "peak": 47440,
+          "increaseKiB": 5176,
+          "heapChange": 67664
+        },
+        {
+          "before": 42376,
+          "peak": 47344,
+          "increaseKiB": 4968,
+          "heapChange": 67712
+        },
+        {
+          "before": 42176,
+          "peak": 47320,
+          "increaseKiB": 5144,
+          "heapChange": 67664
+        },
+        {
+          "before": 42448,
+          "peak": 47400,
+          "increaseKiB": 4952,
+          "heapChange": 67664
+        }
+      ],
+      "medianKiB": 4968
+    },
+    {
+      "name": "@sapientpro/json-stream",
+      "size": 2,
+      "trials": [
+        {
+          "before": 44656,
+          "peak": 47904,
+          "increaseKiB": 3248,
+          "heapChange": 117208
+        },
+        {
+          "before": 44472,
+          "peak": 47908,
+          "increaseKiB": 3436,
+          "heapChange": 117208
+        },
+        {
+          "before": 44596,
+          "peak": 48336,
+          "increaseKiB": 3740,
+          "heapChange": 116704
+        },
+        {
+          "before": 44468,
+          "peak": 48364,
+          "increaseKiB": 3896,
+          "heapChange": 117016
+        },
+        {
+          "before": 44500,
+          "peak": 47964,
+          "increaseKiB": 3464,
+          "heapChange": 117256
+        }
+      ],
+      "medianKiB": 3464
+    },
+    {
+      "name": "@sapientpro/json-stream",
+      "size": 32,
+      "trials": [
+        {
+          "before": 44584,
+          "peak": 51740,
+          "increaseKiB": 7156,
+          "heapChange": 131496
+        },
+        {
+          "before": 44884,
+          "peak": 51336,
+          "increaseKiB": 6452,
+          "heapChange": 133296
+        },
+        {
+          "before": 44520,
+          "peak": 50928,
+          "increaseKiB": 6408,
+          "heapChange": 131728
+        },
+        {
+          "before": 44612,
+          "peak": 51340,
+          "increaseKiB": 6728,
+          "heapChange": 132288
+        },
+        {
+          "before": 44832,
+          "peak": 51416,
+          "increaseKiB": 6584,
+          "heapChange": 131920
+        }
+      ],
+      "medianKiB": 6584
+    },
+    {
+      "name": "stream-json",
+      "size": 2,
+      "trials": [
+        {
+          "before": 44748,
+          "peak": 48228,
+          "increaseKiB": 3480,
+          "heapChange": 99640
+        },
+        {
+          "before": 44520,
+          "peak": 48312,
+          "increaseKiB": 3792,
+          "heapChange": 90560
+        },
+        {
+          "before": 44760,
+          "peak": 48480,
+          "increaseKiB": 3720,
+          "heapChange": 93744
+        },
+        {
+          "before": 44508,
+          "peak": 48276,
+          "increaseKiB": 3768,
+          "heapChange": 90272
+        },
+        {
+          "before": 44760,
+          "peak": 48744,
+          "increaseKiB": 3984,
+          "heapChange": 90512
+        }
+      ],
+      "medianKiB": 3768
+    },
+    {
+      "name": "stream-json",
+      "size": 32,
+      "trials": [
+        {
+          "before": 44652,
+          "peak": 52100,
+          "increaseKiB": 7448,
+          "heapChange": 113744
+        },
+        {
+          "before": 44476,
+          "peak": 51988,
+          "increaseKiB": 7512,
+          "heapChange": 113528
+        },
+        {
+          "before": 44900,
+          "peak": 52032,
+          "increaseKiB": 7132,
+          "heapChange": 113576
+        },
+        {
+          "before": 44656,
+          "peak": 51876,
+          "increaseKiB": 7220,
+          "heapChange": 113528
+        },
+        {
+          "before": 44620,
+          "peak": 51664,
+          "increaseKiB": 7044,
+          "heapChange": 113528
+        }
+      ],
+      "medianKiB": 7220
+    },
+    {
+      "name": "buffer + JSON.parse",
+      "size": 2,
+      "trials": [
+        {
+          "before": 42384,
+          "peak": 50968,
+          "increaseKiB": 8584,
+          "heapChange": 19016
+        },
+        {
+          "before": 42204,
+          "peak": 50876,
+          "increaseKiB": 8672,
+          "heapChange": 19016
+        },
+        {
+          "before": 42360,
+          "peak": 51216,
+          "increaseKiB": 8856,
+          "heapChange": 19016
+        },
+        {
+          "before": 42248,
+          "peak": 50820,
+          "increaseKiB": 8572,
+          "heapChange": 18872
+        },
+        {
+          "before": 42176,
+          "peak": 51176,
+          "increaseKiB": 9000,
+          "heapChange": 19016
+        }
+      ],
+      "medianKiB": 8672
+    },
+    {
+      "name": "buffer + JSON.parse",
+      "size": 32,
+      "trials": [
+        {
+          "before": 43660,
+          "peak": 150832,
+          "increaseKiB": 107172,
+          "heapChange": 32680
+        },
+        {
+          "before": 43532,
+          "peak": 150440,
+          "increaseKiB": 106908,
+          "heapChange": 32632
+        },
+        {
+          "before": 43620,
+          "peak": 150900,
+          "increaseKiB": 107280,
+          "heapChange": 32680
+        },
+        {
+          "before": 43704,
+          "peak": 150524,
+          "increaseKiB": 106820,
+          "heapChange": 32680
+        },
+        {
+          "before": 43652,
+          "peak": 150800,
+          "increaseKiB": 107148,
+          "heapChange": 32680
+        }
+      ],
+      "medianKiB": 107148
+    }
+  ]
+}

@@ -48,6 +48,20 @@ await previewEditor(events, part => draft.append(part))
 
 Some endpoints send all tool arguments at once. In that case the first possible preview is the complete field. If early display matters, try a JSON text response with `previewSource`.
 
+## What the packaged reader did
+
+On 30 December 2026 we installed the 0.1.0 tarball in a clean consumer and ran the clients against a model in LM Studio on loopback. We used `openai` 7.82.1 and `@anthropic-ai/sdk` 1.25.0. All three decoded fields matched `JSON.parse` exactly.
+
+| SDK path | Nonempty input deltas | First preview at delta | Appends | Time from first preview to last data delta |
+| --- | ---: | ---: | ---: | ---: |
+| OpenAI Chat Completions | 62 | 8 | 26 | 13.917 s |
+| Anthropic Messages, JSON text | 46 | 7 | 30 | 10.060 s |
+| Anthropic Messages, tool input | 1 | 1 | 1 | 0 s |
+
+The chat returned two sources. The editor displayed five lines of source. The tool call arrived in one piece even with early input streaming requested. That row verifies the final value only. The HTTP test below covers progressive tool input.
+
+The time column measures how long the model kept generating after text became visible. It depends on the prompt, hardware, provider and buffering. See the [parser benchmarks](./PERFORMANCE.md) for time spent reading JSON without a model.
+
 ## Reproduce the checks
 
 Use a recent Node 24 release for development. The SDKs and benchmarks are development dependencies. The npm package itself needs neither SDK.
