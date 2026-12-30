@@ -5,7 +5,15 @@
 [![tests](https://img.shields.io/github/actions/workflow/status/D2ubleAA/json-field-stream/test.yml?branch=main&style=flat&label=tests)](https://github.com/D2ubleAA/json-field-stream/actions/workflows/test.yml)
 [![license](https://img.shields.io/badge/license-ISC-6554c0.svg?style=flat)](https://github.com/D2ubleAA/json-field-stream/blob/main/LICENSE)
 
-Read one string while a JSON response is still arriving. A chat can show the answer while the model writes its sources. An editor can preview a file before the closing quote arrives.
+**Show the answer while the model is still writing the sources.** Pick one string anywhere in a JSON response and get just the new text on each write. Escapes, nested keys and split Unicode characters work across chunks.
+
+**Zero runtime dependencies** · **1.64 KiB minified + gzip** · TypeScript declarations included
+
+[![Median time for a 64 KiB answer in 16-character chunks on Node 24. json-field-stream took 115.5 µs, SapientPro 182.7 µs and stream-json 267.3 µs. Bundle sizes and memory are measured separately.](https://raw.githubusercontent.com/D2ubleAA/json-field-stream/46ba8042dfce8d412da389832ce5d850aade42c0/docs/comparison.png)](https://github.com/D2ubleAA/json-field-stream/blob/main/PERFORMANCE.md)
+
+In our [Node 24 comparison with 11 other readers](https://github.com/D2ubleAA/json-field-stream/blob/main/PERFORMANCE.md#all-twelve-readers), `json-field-stream` had the lowest median time in all 13 cases. [Results with variable chunks](https://github.com/D2ubleAA/json-field-stream/blob/main/PERFORMANCE.md#where-another-parser-wins) depend on the browser and the content. If you can wait for the full document, `JSON.parse` is simpler and faster.
+
+## Try it
 
 ```sh
 npm install json-field-stream
@@ -83,11 +91,11 @@ The reader keeps a bounded stack, the path and a small amount of unfinished inpu
 
 ## Runtime and measurements
 
-Zero runtime dependencies. ESM with TypeScript declarations. Node 20.19+ on the 20.x line, or Node 22.12+ and modern browsers with `String.prototype.isWellFormed()`. The same entry point works with `require()` on supported Node versions.
+ESM with TypeScript declarations. Node 20.19+ on the 20.x line, or Node 22.12+ and modern browsers with `String.prototype.isWellFormed()`. The same entry point works with `require()` on supported Node versions.
 
-The browser bundle is **1,678 bytes** after minification and gzip. In a five-round Node 24 comparison, streaming a 64 KiB answer in 16-character chunks took **116 µs** per document here, **222 µs** with `@sapientpro/json-stream` and **302 µs** with `stream-json`. These numbers measure parsing and delivery to a counter on one machine. They exclude the model, network and UI.
+The chart compares the three fastest readers in the 64 KiB text case. Each timing includes delivering the text to a counter. The separate memory test measures the increase in process peak RSS while discarding a 32 MiB field.
 
-[Benchmark results and reproduction steps](https://github.com/D2ubleAA/json-field-stream/blob/main/PERFORMANCE.md)
+[Reproduce the measurements](https://github.com/D2ubleAA/json-field-stream/blob/main/PERFORMANCE.md#reproduce) · [Node 22, 24, 26 and Bun](https://github.com/D2ubleAA/json-field-stream/blob/main/PERFORMANCE.md#repeating-the-test-on-other-runtimes) · [Raw samples](https://github.com/D2ubleAA/json-field-stream/tree/main/bench/results)
 
 ## License
 

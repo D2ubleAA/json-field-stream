@@ -1,9 +1,11 @@
 {
   "name": "json-field-stream",
-  "version": "0.1.0",
-  "description": "Read one string from streaming JSON as it arrives. Get decoded text deltas for chat replies and tool arguments without retaining the document.",
+  "version": "0.1.1",
+  "description": "Stream one JSON string field as decoded text deltas for chat and tool calls. Zero runtime dependencies. 1.64 KiB minified + gzip. Node and browser benchmarks included.",
   "keywords": [
     "json",
+    "json-stream",
+    "json-parser",
     "streaming-json",
     "partial-json",
     "incremental",
