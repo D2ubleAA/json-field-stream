@@ -5,19 +5,19 @@ import { JsonParser } from '@sapientpro/json-stream'
 import { jsonParser } from 'stream-json/core/parser.js'
 import { none, getManyValues } from 'stream-chain/core'
 
-const readers = {
-  'json-field-stream'(chunks, append) {
-    const field = createFieldStream('answer', append)
+export const readers = {
+  'json-field-stream'(chunks, append, key = 'answer') {
+    const field = createFieldStream(key, append)
     for (const chunk of chunks) field.write(chunk)
     field.end()
   },
-  '@sapientpro/json-stream'(chunks, append) {
+  '@sapientpro/json-stream'(chunks, append, key = 'answer') {
     const parser = new JsonParser()
-    parser.onString(['answer'], append)
+    parser.onString([key], append)
     for (const chunk of chunks) parser.write(chunk)
     parser.end()
   },
-  'stream-json'(chunks, append) {
+  'stream-json'(chunks, append, key = 'answer') {
     const parse = jsonParser({ streamKeys: false, packStrings: false, streamNumbers: false, packNumbers: false })
     let depth = 0, selected = false
     function accept(tokens) {
@@ -26,7 +26,7 @@ const readers = {
         switch (token.name) {
           case 'startObject': case 'startArray': depth++; break
           case 'endObject': case 'endArray': depth--; break
-          case 'keyValue': selected = depth === 1 && token.value === 'answer'; break
+          case 'keyValue': selected = depth === 1 && token.value === key; break
           case 'stringChunk': if (selected && depth === 1) append(token.value)
         }
       }
@@ -34,9 +34,9 @@ const readers = {
     for (const chunk of chunks) accept(parse(chunk))
     accept(parse(none))
   },
-  'end only'(chunks, append) {
+  'end only'(chunks, append, key = 'answer') {
     const parts = Array.isArray(chunks) ? chunks : Array.from(chunks)
-    append(JSON.parse(parts.join('')).answer)
+    append(JSON.parse(parts.join(''))[key])
   }
 }
 

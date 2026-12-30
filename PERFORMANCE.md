@@ -1,12 +1,12 @@
 # Time to stream one JSON field
 
-The benchmark answers a narrow question. Given chunks of decoded JSON, how long does it take to deliver the new text of `answer` as it arrives? Use a full-document parser if you need the object or can wait until the end. Calling `JSON.parse` once at EOF cannot produce a preview, so it only appears in the memory comparison.
+The benchmark answers a narrow question. Given chunks of decoded JSON, how long does it take to deliver the new text of `answer` as it arrives? Use a full-document parser if you need the object or can wait until the end. Calling `JSON.parse` once at EOF cannot produce a preview, so we keep it separate as an end-only control.
 
 Measured on 30 December 2026 on an AMD Ryzen 9 9900X, Windows build 26200, Node 24.24.0, V8 13.6.233.17-node.66. The raw files include the runtime versions, fixture sizes, source digest, first emitting chunk, callback counts and every batch time. Different CPUs, runtimes and workloads can change the ranking.
 
 ![Three fastest readers for a 64 KiB ASCII field, with bundle sizes and peak memory in a separate test.](./docs/comparison.png)
 
-[Full comparison](#all-twelve-readers) · [Other runtimes](#repeating-the-test-on-other-runtimes) · [Browser exceptions](#where-another-parser-wins) · [Reproduce](#reproduce)
+[Full comparison](#all-twelve-readers) · [Other runtimes](#repeating-the-test-on-other-runtimes) · [Browser exceptions](#where-another-parser-wins) · [Long tool inputs](#long-tool-inputs) · [Reproduce](#reproduce)
 
 ## All twelve readers
 
@@ -116,6 +116,39 @@ The three synthetic documents are a 3,745-byte train schedule, 12,635 bytes of e
 
 [Inputs and consumer](./bench/preview.mjs) · [Runner](./bench/portable.mjs) · [All timings and first deltas](./bench/results/portable.json)
 
+## Long tool inputs
+
+An editor can often preview just `content` while a tool call is in flight. Here we retain the pieces and join the full text at the end, including in timed iterations. This is a different workload from the counter above. The test uses an ASCII line with quotes and a newline, repeated to fill the field. The JSON for a 64 KiB field is 71,718 bytes. Splitting every four characters gives 17,930 writes.
+
+The table reports median elapsed microseconds per document on the same Ryzen 9, using the three streaming readers from the cross-runtime test. The last column waits for the entire input, joins it and calls `JSON.parse` once. It cannot show any text early.
+
+| Node | Characters per write | Field (KiB) | json-field-stream | SapientPro | stream-json | End only |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 24 | 4 | 8 | **108.78** | 118.04 | 224.57 | 20.49 |
+| 24 | 4 | 16 | **218.66** | 237.10 | 474.09 | 40.49 |
+| 24 | 4 | 32 | **430.65** | 471.11 | 915.16 | 82.01 |
+| 24 | 4 | 64 | **973.90** | 1060.95 | 2214.87 | 226.22 |
+| 24 | 16 | 8 | **92.20** | 92.94 | 130.89 | 9.67 |
+| 24 | 16 | 16 | 186.05 | **181.89** | 269.01 | 19.19 |
+| 24 | 16 | 32 | 375.62 | **369.66** | 539.25 | 37.91 |
+| 24 | 16 | 64 | 752.73 | **745.19** | 1195.42 | 75.34 |
+| 26 | 4 | 8 | **103.47** | 111.30 | 217.33 | 21.26 |
+| 26 | 4 | 16 | **206.30** | 224.34 | 453.66 | 42.45 |
+| 26 | 4 | 32 | **412.68** | 446.02 | 953.22 | 84.73 |
+| 26 | 4 | 64 | **840.72** | 917.32 | 1885.38 | 170.70 |
+| 26 | 16 | 8 | **89.57** | 91.97 | 128.23 | 11.26 |
+| 26 | 16 | 16 | **177.42** | 185.28 | 271.21 | 22.30 |
+| 26 | 16 | 32 | **365.37** | 372.58 | 536.92 | 46.57 |
+| 26 | 16 | 64 | **741.94** | 773.84 | 1090.56 | 91.70 |
+
+With four characters per write, going from 8 to 64 KiB took 8.95× as long on Node 24 and 8.13× on Node 26 for `json-field-stream`. All three readers had similar growth. With 16 characters, SapientPro edged ahead in three of the Node 24 runs. At 64 KiB they were within 1% of each other.
+
+The [script](./bench/tool-input.mjs) checks exact output and early delivery before timing each reader. Each of five rounds has four calibration batches and nine measured batches. We report the median of the five round medians. These times exclude the SDK, UI and transport. A reader that exposes one string cannot replace a general partial-object parser.
+
+A separate byte count illustrates a protocol choice. For a 20 KiB ASCII field, sending the raw JSON in ten-character deltas takes 20,494 payload bytes over 2,050 updates. Sending the entire accumulated JSON text at each update takes 21,022,744 bytes. This counts only the text before framing or compression. Any client that accepts deltas can get that saving.
+
+[Node 24.24.0 samples](./bench/results/tool-input.json) · [Node 26.15.1 samples](./bench/results/tool-input-node26.json)
+
 ## How to read the measurements
 
 1. Each process imports one implementation and constructs the same fixtures before timing. A check joins the emitted fragments, compares every character with the expected answer and requires a preview before the final chunk. A failed output check always fails the run. The default command also fails if another reader has a lower case median. Use `--report` on shared machines to report timings regardless of rank.
@@ -161,11 +194,12 @@ npm run benchmark
 npm run benchmark -- --confirm
 npm run benchmark:memory
 node bench/size.mjs
+node bench/tool-input.mjs
 npm exec -- playwright install chromium firefox webkit
 node bench/portable.mjs
 node bench/graphic.mjs
 ```
 
-For cross-runtime runs use `node bench/run.mjs --confirm --report` with each Node version, or `bun bench/run.mjs --confirm --report` with Bun. Copy `artifacts/confirm.json` before the next run. The graphic is generated from the stored results and bundle measurements. It is hosted on GitHub and excluded from the npm tarball.
+For cross-runtime runs use `node bench/run.mjs --confirm --report` with each Node version, or `bun bench/run.mjs --confirm --report` with Bun. Copy `artifacts/confirm.json` before the next run. The tool input test writes `artifacts/tool-input.json` and uses the same Node command on each version. The graphic is generated from the stored results and bundle measurements. It is hosted on GitHub and excluded from the npm tarball.
 
 Benchmark output goes to `artifacts/`. To inspect the correctness checks for any adapter on their own, run `node bench/time.mjs stream-json verify 0` with its package name.
