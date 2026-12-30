@@ -4,6 +4,10 @@ The benchmark answers a narrow question. Given chunks of decoded JSON, how long 
 
 Measured on 30 December 2026 on an AMD Ryzen 9 9900X, Windows build 26200, Node 24.24.0, V8 13.6.233.17-node.66. The raw files include the runtime versions, fixture sizes, source digest, first emitting chunk, callback counts and every batch time. Different CPUs, runtimes and workloads can change the ranking.
 
+![Three fastest readers for a 64 KiB ASCII field, with bundle sizes and peak memory in a separate test.](./docs/comparison.png)
+
+[Full comparison](#all-twelve-readers) · [Other runtimes](#repeating-the-test-on-other-runtimes) · [Browser exceptions](#where-another-parser-wins) · [Reproduce](#reproduce)
+
 ## All twelve readers
 
 `json-field-stream` had the lowest median in all 13 cases on this machine. The nearest alternative took 1.04× to 2.76× as long. The smallest difference is about 1.5 µs for a document with 128 records. On a networked application that gap may make little practical difference. These results cover the named versions and inputs only.
@@ -71,9 +75,50 @@ The suffix in a case name is the nominal chunk width in UTF-16 code units. A bou
 
 The cases cover ASCII, dense backslashes and quotes, multilingual text, Markdown, code, and a short chat answer. `skip-64` selects eight characters between two 64 KiB strings. `records-47` surrounds a 4 KiB field with arrays of objects, numbers, booleans and tags. That last case has the smallest margin in the five-round run. Small differences deserve a rerun on your hardware.
 
+## Repeating the test on other runtimes
+
+We kept the 13 documents, the three streaming readers and the output check fixed. Each cell in the last column counts individual case wins over five rounds. A single case can change order from one process to the next even if the median stays ahead.
+
+| Runtime | System | Lowest median | Wins by round |
+| --- | --- | ---: | ---: |
+| [Node 22.24.0](./bench/results/node22.json) | Windows · Ryzen 9 9900X | 13/13 | 65/65 |
+| [Node 24.24.0](./bench/results/confirm.json) | Windows · Ryzen 9 9900X | 13/13 | 65/65 |
+| [Node 26.15.1](./bench/results/node26.json) | Windows · Ryzen 9 9900X | 13/13 | 64/65 |
+| [Node 24.24.0](./bench/results/linux.json) | Linux · AMD EPYC 9V45 | 13/13 | 64/65 |
+| [Bun 1.3.14](./bench/results/bun.json) | Windows · Ryzen 9 9900X | 13/13 | 56/65 |
+
+The Linux data came from a [GitHub-hosted runner](https://github.com/D2ubleAA/json-field-stream/actions/runs/52842532416). On Bun, the records case came out at 24.51 versus 24.66 µs. Treat that gap as a tie for practical purposes. The original 12-reader comparison was on Windows with Node 24 only. All runs used the same parser source, unchanged between 0.1.0 and 0.1.1.
+
+## Where another parser wins
+
+For a separate test, we built one minified browser bundle with esbuild and changed two things. Chunk sizes now vary with a fixed seed, and the consumer stores the decoded fragments and joins them once per document. The test verifies the complete field against `JSON.parse` and requires output before the last chunk from all three streaming readers. It excludes DOM updates and SDK activity.
+
+All values below are **microseconds per document**. Bold marks the lowest median among readers that can show text early. The final column is a control for applications that can wait for the full input.
+
+| Engine | Input | json-field-stream | @sapientpro/json-stream | stream-json | Join + JSON.parse at EOF |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Node 24.24 | Chat | **28.30** | 35.00 | 56.75 | 8.50 |
+| Node 24.24 | Code | **126.31** | 136.39 | 230.35 | 15.88 |
+| Node 24.24 | Metadata | **61.55** | 61.60 | 209.24 | 36.16 |
+| Chromium 161 | Chat | **24.52** | 28.02 | 49.19 | 4.45 |
+| Chromium 161 | Code | 89.19 | **81.88** | 180.26 | 15.74 |
+| Chromium 161 | Metadata | **50.91** | 54.65 | 176.67 | 24.60 |
+| Firefox 162 | Chat | **28.99** | 48.95 | 56.77 | 9.49 |
+| Firefox 162 | Code | **75.58** | 97.01 | 180.56 | 17.92 |
+| Firefox 162 | Metadata | 245.61 | **66.33** | 202.90 | 40.11 |
+| WebKit 27.2 | Chat | **22.94** | 68.57 | 74.83 | 5.42 |
+| WebKit 27.2 | Code | **130.00** | 148.65 | 236.36 | 15.30 |
+| WebKit 27.2 | Metadata | 61.90 | **57.14** | 214.29 | 20.19 |
+
+The best fit was the chat case, with short, irregular fragments. For a Firefox app that reads a small field between two large arrays, we would try SapientPro first. If you only need the final object, joining the input and calling `JSON.parse` once won every control.
+
+The three synthetic documents are a 3,745-byte train schedule, 12,635 bytes of escaped code and 18,645 bytes with 400 surrounding records. The nominal chunk widths vary from 1 to 11, 31 and 127 UTF-16 units respectively. A split can move by one unit to keep a surrogate pair intact. There are five rounds per engine with rotating reader order, four calibration batches and nine measured batches per round. Each browser round runs in a fresh page. The Node rounds use separate module imports in one process. The series uses the same Windows CPU as above.
+
+[Inputs and consumer](./bench/preview.mjs) · [Runner](./bench/portable.mjs) · [All timings and first deltas](./bench/results/portable.json)
+
 ## How to read the measurements
 
-1. Each process imports one implementation and constructs the same fixtures before timing. A check joins the emitted fragments, compares every character with the expected answer and requires a preview before the final chunk. The harness records failed cases and exits unsuccessfully if any result is missing or another reader wins a case.
+1. Each process imports one implementation and constructs the same fixtures before timing. A check joins the emitted fragments, compares every character with the expected answer and requires a preview before the final chunk. A failed output check always fails the run. The default command also fails if another reader has a lower case median. Use `--report` on shared machines to report timings regardless of rank.
 2. Each timed iteration creates a reader, feeds all chunks, delivers text to a length counter and finishes the stream where the API supports it. Every batch checks the total length. The measurements exclude network calls, model generation, input creation, UI rendering and storing the preview.
 3. Three warm-up batches calibrate iteration counts. Each process then records eleven batch means per case. The result is the median of the process medians. The full run uses three processes per reader, targeting 8 ms per batch. The follow-up uses five and targets 15 ms. The case and reader order rotate. Each run uses one machine and reports observed medians without a statistical significance claim.
 4. The APIs do different amounts of work. Native delta callbacks go straight to the counter. For parsers returning a growing string, the adapter slices the new suffix. Async APIs include iteration overhead. `stream-json` uses its synchronous tokenizer with string packing disabled. `partial-json` receives the accumulated prefix on every write. Changing the batching policy would change preview latency too.
@@ -116,6 +161,11 @@ npm run benchmark
 npm run benchmark -- --confirm
 npm run benchmark:memory
 node bench/size.mjs
+npm exec -- playwright install chromium firefox webkit
+node bench/portable.mjs
+node bench/graphic.mjs
 ```
 
-Output goes to `artifacts/`. To inspect the correctness checks for any adapter on their own, run `node bench/time.mjs stream-json verify 0` with its package name.
+For cross-runtime runs use `node bench/run.mjs --confirm --report` with each Node version, or `bun bench/run.mjs --confirm --report` with Bun. Copy `artifacts/confirm.json` before the next run. The graphic is generated from the stored results and bundle measurements. It is hosted on GitHub and excluded from the npm tarball.
+
+Benchmark output goes to `artifacts/`. To inspect the correctness checks for any adapter on their own, run `node bench/time.mjs stream-json verify 0` with its package name.
