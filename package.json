@@ -73,7 +73,7 @@
     "jsiphon": "0.3.4",
     "jsonriver": "1.1.1",
     "llm-json-stream": "1.2.0",
-    "openai": "7.82.1",
+    "openai": "7.83.0",
     "partial-json": "0.1.7",
     "playwright": "1.66.1",
     "stream-chain": "4.4.3",
