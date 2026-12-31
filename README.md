@@ -100,3 +100,9 @@ The chart compares the three fastest readers in the 64 KiB text case. Each timin
 ## License
 
 [ISC](https://github.com/D2ubleAA/json-field-stream/blob/main/LICENSE)
+
+---
+
+If you got your first words on screen a little sooner, you can buy me a coffee. ☕
+
+[![Sponsor Alex on GitHub](https://raw.githubusercontent.com/D2ubleAA/D2ubleAA/main/assets/sponsor.svg)](https://github.com/sponsors/D2ubleAA)
